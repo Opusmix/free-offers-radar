@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "free-offers-radar"
+version = "0.1.0"
+description = "Discover, verify, classify, and track genuinely free offers with trap warnings."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Opusmix contributors" }]
+keywords = ["free-offers", "exa", "search", "deals", "open-source"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Internet :: WWW/HTTP :: Indexing/Search",
+]
+
+[project.scripts]
+free-offers-radar = "free_offers_radar.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
