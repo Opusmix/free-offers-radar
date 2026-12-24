@@ -17,6 +17,8 @@ It is built for a simple problem: free offers are scattered across forums, socia
 - Deduplicates offers by provider, title, and official URL.
 - Warns about important offers expiring within 24 hours.
 - Exports JSON, CSV, and a Markdown bulletin grouped by tier.
+- Ships multilingual discovery query packs in English, French, Chinese, and Japanese.
+- Scores each record for completeness and risk before publication: official HTTPS URL, provider, description, conditions, known trap fields, and expired deadlines.
 
 ## Quick start
 
@@ -33,6 +35,15 @@ free-offers-radar search "free AI API credits" --language en --limit 10 --format
 ```
 
 The API key is read only from the environment. It is never written to disk by this tool.
+
+Discovery query packs and record verification:
+
+```bash
+free-offers-radar queries --language fr --category ai_api
+free-offers-radar queries --language zh
+free-offers-radar verify examples/offers.json
+free-offers-radar search --pack --language ja --category servers --limit 5
+```
 
 ## Offer format
 
@@ -68,7 +79,7 @@ python -m unittest discover -s tests
 
 ## Roadmap
 
-- More search providers and multilingual query packs (English, Chinese, Japanese, French).
+- More search providers and community-maintained query packs.
 - Provider-page verification helpers and expiry monitoring.
 - A small web dashboard for favorites, claimed offers, and archived offers.
 - Community-maintained category and trap-detection rules.
