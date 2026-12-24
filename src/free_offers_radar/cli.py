@@ -10,6 +10,8 @@ from pathlib import Path
 from .classify import TIER_ORDER, deduplicate, expiring_soon
 from .exa_client import search_exa
 from .models import Offer
+from .queries import query_pack
+from .verify import verify_offer
 
 TIER_ICONS = {"S": "🔴", "A": "🟠", "B": "🟢", "C": "⚪"}
 
@@ -87,17 +89,41 @@ def main(argv: list[str] | None = None) -> int:
     classify_parser.add_argument("--format", choices=["markdown", "json", "csv"], default="markdown")
 
     search_parser = subparsers.add_parser("search", help="search free-offer leads with the Exa API")
-    search_parser.add_argument("query")
-    search_parser.add_argument("--language", default="en", help="query language hint, kept for query packs")
+    search_parser.add_argument("query", nargs="?", help="search query; omit with --pack")
+    search_parser.add_argument("--language", default="en", help="query pack language: en, fr, zh, or ja")
+    search_parser.add_argument("--pack", action="store_true", help="search every query in the language pack")
+    search_parser.add_argument("--category", help="limit --pack to ai_api, servers, software, games, or domains")
     search_parser.add_argument("--limit", type=int, default=10)
     search_parser.add_argument("--format", choices=["markdown", "json", "csv"], default="markdown")
 
+    queries_parser = subparsers.add_parser("queries", help="print a multilingual discovery query pack")
+    queries_parser.add_argument("--language", default="en")
+    queries_parser.add_argument("--category")
+
+    verify_parser = subparsers.add_parser("verify", help="score offer records for completeness and risk")
+    verify_parser.add_argument("path")
+
     args = parser.parse_args(argv)
     try:
+        if args.command == "queries":
+            sys.stdout.write("\n".join(query_pack(args.language, args.category)) + "\n")
+            return 0
+        if args.command == "verify":
+            for offer in deduplicate(load_offers(args.path)):
+                result = verify_offer(offer)
+                issues = "; ".join(result.issues) or "no issues"
+                sys.stdout.write(f"{result.score:3d} {result.status:10s} {offer.title} — {issues}\n")
+            return 0
         if args.command == "classify":
             offers = load_offers(args.path)
-        else:
+        elif args.pack:
+            offers = []
+            for query in query_pack(args.language, args.category):
+                offers.extend(search_exa(query, limit=args.limit))
+        elif args.query:
             offers = search_exa(args.query, limit=args.limit)
+        else:
+            parser.error("search needs a query or --pack")
     except (OSError, ValueError, RuntimeError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
